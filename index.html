@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Academic OS</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- Tailwind Dark Mode Config -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col md:flex-row antialiased">
+
+  <!-- SIDEBAR (Navigation & Semester Progress) -->
+  <aside class="w-full md:w-64 bg-white dark:bg-slate-900 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800/80 flex flex-col no-print shrink-0">
+    <!-- Header/Logo -->
+    <div class="p-6 border-b border-slate-100 dark:border-slate-800/50 flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-sm">
+        <i class="fa-solid fa-terminal"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-base text-slate-800 dark:text-slate-100 leading-none">Academic OS</h1>
+        <span class="text-[10px] font-semibold text-slate-400">Computer Science Portal</span>
+      </div>
+    </div>
+
+    <!-- Semester Progress Panel -->
+    <div class="p-6 border-b border-slate-100 dark:border-slate-800/50">
+      <div class="flex justify-between items-center text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+        <span>Semester Progress</span>
+        <span id="dash-sem-percent">0%</span>
+      </div>
+      <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden mb-2.5">
+        <div id="dash-sem-progress-bar" class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+      </div>
+      <span id="dash-sem-countdown" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-1 rounded">0 Days Left</span>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+      <button data-target="dashboard" onclick="navigateTo('dashboard')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400">
+        <i class="fa-solid fa-chart-line text-base"></i>
+        <span>Dashboard</span>
+      </button>
+      <button data-target="journal" onclick="navigateTo('journal')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+        <i class="fa-solid fa-book-open text-base"></i>
+        <span>Daily Journal</span>
+      </button>
+      <button data-target="planner" onclick="navigateTo('planner')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+        <i class="fa-solid fa-calendar-week text-base"></i>
+        <span>Weekly Planner</span>
+      </button>
+      <button data-target="courses" onclick="navigateTo('courses')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+        <i class="fa-solid fa-graduation-cap text-base"></i>
+        <span>Course Pages</span>
+      </button>
+      <button data-target="assignments" onclick="navigateTo('assignments')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+        <i class="fa-solid fa-file-signature text-base"></i>
+        <span>Assignments</span>
+      </button>
+      <button data-target="tests" onclick="navigateTo('tests')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+        <i class="fa-solid fa-triangle-exclamation text-base"></i>
+        <span>Test Tracker</span>
+      </button>
+      <button data-target="labs" onclick="navigateTo('labs')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+        <i class="fa-solid fa-flask text-base"></i>
+        <span>Lab Tracker</span>
+      </button>
+      <button data-target="notes" onclick="navigateTo('notes')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+        <i class="fa-regular fa-clipboard text-base"></i>
+        <span>Notes Repository</span>
+      </button>
+      <button data-target="analytics" onclick="navigateTo('analytics')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+        <i class="fa-solid fa-chart-pie text-base"></i>
+        <span>Analytics</span>
+      </button>
+      <button data-target="calendar" onclick="navigateTo('calendar')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+        <i class="fa-regular fa-calendar-days text-base"></i>
+        <span>Calendar</span>
+      </button>
+      <button data-target="settings" onclick="navigateTo('settings')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+        <i class="fa-solid fa-sliders text-base"></i>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <!-- Sidebar Footer Details -->
+    <div class="p-6 border-t border-slate-100 dark:border-slate-800/50 mt-auto text-center">
+      <span class="text-[10px] font-bold text-slate-400">Academic Year 2026</span>
+    </div>
+  </aside>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="flex-1 flex flex-col overflow-x-hidden min-h-screen">
+    
+    <!-- TOP NAVBAR (HEADER) -->
+    <header class="h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800/80 px-6 flex items-center justify-between relative no-print shrink-0 z-20">
+      
+      <!-- Search Input & Results Dropdown -->
+      <div class="relative w-64 md:w-80">
+        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm"></i>
+        </div>
+        <input type="text" id="global-search" placeholder="Search notes, courses, etc..." class="w-full pl-9 pr-4 py-1.5 rounded-lg border border-slate-200 dark:bg-slate-800 dark:border-slate-700 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-slate-50 dark:text-slate-200">
+        <!-- Results dropdown -->
+        <div id="search-results-dropdown" class="hidden absolute top-11 left-0 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-lg z-30 max-h-60 overflow-y-auto"></div>
+      </div>
+
+      <!-- Right Header Actions (Pomodoro, Mode, Notification) -->
+      <div class="flex items-center gap-4">
+        <!-- Pomodoro Pill in Header -->
+        <button id="pomo-pill" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 text-xs font-bold transition-all" onclick="document.getElementById('pomodoro-control-modal').classList.toggle('hidden')">
+          <i class="fa-regular fa-hourglass-half text-sm"></i>
+          <span id="pomo-header-btn-text">25:00</span>
+        </button>
+
+        <!-- Dark/Light Theme Button -->
+        <button id="theme-toggle" class="w-8 h-8 rounded-lg flex items-center justify-center border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+          <i id="theme-toggle-icon" class="fa-solid fa-moon text-indigo-600 text-lg"></i>
+        </button>
+
+        <!-- Graded Notification Indicator -->
+        <div class="relative">
+          <button class="w-8 h-8 rounded-lg flex items-center justify-center border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+            <i class="fa-regular fa-bell text-slate-500 dark:text-slate-400 text-lg"></i>
+          </button>
+          <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-indigo-600"></span>
+        </div>
+
+        <!-- Student Profile Avatar -->
+        <div class="flex items-center gap-2.5 pl-2 border-l border-slate-200 dark:border-slate-800">
+          <div class="w-8 h-8 rounded-full bg-indigo-600/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-bold flex items-center justify-center text-sm">
+            CS
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Pomodoro settings modal -->
+      <div id="pomodoro-control-modal" class="hidden absolute right-6 top-16 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl rounded-xl p-5 w-72 z-30 space-y-4">
+        <div class="flex justify-between items-center">
+          <h4 class="font-bold text-sm text-slate-800 dark:text-slate-200">Pomodoro Study Session</h4>
+          <button onclick="document.getElementById('pomodoro-control-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+        <div class="text-center">
+          <span id="pomo-display" class="text-4xl font-bold text-slate-800 dark:text-slate-100 font-mono">25:00</span>
+        </div>
+        <div class="flex justify-center gap-3">
+          <button id="pomo-toggle" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2 rounded-md flex items-center gap-1.5 shadow-sm transition-colors">
+            <i class="fa-solid fa-play"></i>Play
+          </button>
+          <button onclick="resetPomodoro()" class="border border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800 text-xs font-semibold px-4 py-2 rounded-md transition-colors">
+            Reset
+          </button>
+        </div>
+        <div class="grid grid-cols-3 gap-2 border-t border-slate-100 dark:border-slate-800/80 pt-3.5">
+          <button data-pomo-mode="work" class="text-[10px] font-bold p-1 bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200 rounded">Work</button>
+          <button data-pomo-mode="shortBreak" class="text-[10px] font-bold p-1 rounded hover:bg-slate-50 dark:hover:bg-slate-800">Short Break</button>
+          <button data-pomo-mode="longBreak" class="text-[10px] font-bold p-1 rounded hover:bg-slate-50 dark:hover:bg-slate-800">Long Break</button>
+        </div>
+      </div>
+
+    </header>
+
+    <!-- CONTENT SCREEN OUTLET -->
+    <div class="flex-1 p-6 md:p-8 space-y-8 overflow-y-auto">
+
+      <!-- ========================================== -->
+      <!-- VIEW: DASHBOARD -->
+      <!-- ========================================== -->
+      <section id="dashboard-view" class="app-view space-y-8">
+        <!-- Dashboard Welcome Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-800 dark:text-slate-100">Welcome Back, Scholar</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Let's check in on your academic standing today.</p>
+          </div>
+          <div class="flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/60 p-3 rounded-xl shadow-sm">
+            <i class="fa-regular fa-calendar-check text-indigo-500 text-lg"></i>
+            <span id="dash-date" class="text-sm font-semibold text-slate-700 dark:text-slate-300">August 18, 2026</span>
+          </div>
+        </div>
+
+        <!-- Dashboard Widgets Metrics -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+          <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+            <span class="text-[10px] uppercase font-bold text-slate-400">Total Courses</span>
+            <div class="flex items-baseline justify-between mt-2">
+              <span id="dash-total-courses" class="text-3xl font-extrabold text-slate-800 dark:text-slate-100">--</span>
+              <span class="text-indigo-600 dark:text-indigo-400 text-xs font-bold bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded">Enrolled</span>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+            <span class="text-[10px] uppercase font-bold text-slate-400">Classes Logged Today</span>
+            <div class="flex items-baseline justify-between mt-2">
+              <span id="dash-classes-today" class="text-3xl font-extrabold text-slate-800 dark:text-slate-100">--</span>
+              <span class="text-emerald-600 dark:text-emerald-400 text-xs font-bold bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded">Journaled</span>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+            <span class="text-[10px] uppercase font-bold text-slate-400">Study Hours (This Week)</span>
+            <div class="flex items-baseline justify-between mt-2">
+              <span id="dash-study-hours" class="text-3xl font-extrabold text-slate-800 dark:text-slate-100">--</span>
+              <span class="text-amber-600 dark:text-amber-400 text-xs font-bold bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded">Target: 21h</span>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-5 shadow-sm">
+            <span class="text-[10px] uppercase font-bold text-slate-400">Today's Remaining Tasks</span>
+            <div class="flex items-baseline justify-between mt-2">
+              <span id="dash-pending-tasks" class="text-3xl font-extrabold text-slate-800 dark:text-slate-100">--</span>
+              <span class="text-rose-600 dark:text-rose-400 text-xs font-bold bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded">Planner</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Indicators Card Lists -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Syllabus gauge -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-5 shadow-sm space-y-4">
+            <h3 class="font-bold text-sm text-slate-700 dark:text-slate-300 uppercase tracking-wide border-b border-slate-50 dark:border-slate-800 pb-2.5">Syllabus Completion</h3>
+            <div class="flex items-center justify-between">
+              <span id="dash-syllabus-completed" class="text-2xl font-extrabold text-slate-800 dark:text-slate-100">--</span>
+              <span id="dash-syllabus-percent" class="text-sm font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1 rounded">--</span>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+              <div id="dash-syllabus-progress" class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+          <!-- Assignments Gauge -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-5 shadow-sm space-y-4">
+            <h3 class="font-bold text-sm text-slate-700 dark:text-slate-300 uppercase tracking-wide border-b border-slate-50 dark:border-slate-800 pb-2.5">Assignments Status</h3>
+            <div class="flex items-center justify-between">
+              <span id="dash-asg-completed" class="text-2xl font-extrabold text-slate-800 dark:text-slate-100">--</span>
+              <span id="dash-asg-percent" class="text-sm font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded">--</span>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+              <div id="dash-asg-progress" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+          <!-- Quick Assignment counts -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-5 shadow-sm grid grid-cols-2 gap-4">
+            <div class="flex flex-col justify-center items-center border-r border-slate-100 dark:border-slate-800">
+              <span class="text-[10px] uppercase font-bold text-slate-400">Completed Asg</span>
+              <span id="dash-completed-assignments" class="text-3xl font-extrabold text-slate-800 dark:text-slate-100 mt-2">--</span>
+            </div>
+            <div class="flex flex-col justify-center items-center">
+              <span class="text-[10px] uppercase font-bold text-slate-400">Pending Asg</span>
+              <span id="dash-pending-assignments" class="text-3xl font-extrabold text-rose-600 mt-2">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Layout columns (Left lists / Right sticky note board) -->
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <div class="xl:col-span-2 space-y-6">
+            <!-- Upcoming test deadlines -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-5 shadow-sm space-y-4">
+              <h3 class="font-bold text-sm text-slate-700 dark:text-slate-300 uppercase tracking-wide border-b border-slate-50 dark:border-slate-800 pb-2.5">Upcoming Quizzes & Tests</h3>
+              <div id="dash-upcoming-tests-list" class="space-y-3"></div>
+            </div>
+            <!-- Assignment Deadlines -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-5 shadow-sm space-y-4">
+              <h3 class="font-bold text-sm text-slate-700 dark:text-slate-300 uppercase tracking-wide border-b border-slate-50 dark:border-slate-800 pb-2.5">Urgent Assignments</h3>
+              <div id="dash-upcoming-assignments-list" class="space-y-3"></div>
+            </div>
+          </div>
+
+          <!-- Sticky Notes Widget Box -->
+          <div class="bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm relative min-h-[380px] overflow-hidden flex flex-col justify-between">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800/80 pb-3 mb-4 z-10">
+              <h3 class="font-bold text-sm text-slate-700 dark:text-slate-300 uppercase tracking-wide">Sticky Notes Board</h3>
+              <button onclick="addStickyNote()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-2 py-1 rounded shadow-sm transition-colors">
+                <i class="fa-solid fa-plus mr-1"></i>New Note
+              </button>
+            </div>
+            <!-- Pinboard canvas boundary -->
+            <div id="sticky-notes-board" class="flex-1 relative">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW: DAILY JOURNAL -->
+      <!-- ========================================== -->
+      <section id="journal-view" class="app-view hidden space-y-8">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800 dark:text-slate-100">Daily Journal Log</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Write details about what topics were studied, homework, test notifications and goals.</p>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+          <!-- Journal creation Form (Left) -->
+          <div class="xl:col-span-1 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-6 shadow-sm h-fit">
+            <h3 class="font-bold text-base text-slate-800 dark:text-slate-200 border-b border-slate-100 dark:border-slate-800/80 pb-3 mb-5">Create Journal Entry</h3>
+            
+            <form id="journal-form" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Date</label>
+                <input type="date" id="journal-date" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+              </div>
+              
+              <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Course Name</label>
+                <select id="journal-course" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"></select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">What happened in class?</label>
+                <textarea id="journal-whathappened" placeholder="e.g. Completed orthogonal sets..." rows="2" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"></textarea>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">What topic was completed?</label>
+                <input type="text" id="journal-topics" placeholder="e.g. Orthogonality" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <label class="flex items-center gap-1.5 cursor-pointer bg-slate-50 dark:bg-slate-800 p-2 border border-slate-200 dark:border-slate-700 rounded text-[10px] font-semibold">
+                  <input type="checkbox" id="journal-notes-written" class="text-indigo-600 rounded">
+                  <span>Written Notes</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer bg-slate-50 dark:bg-slate-800 p-2 border border-slate-200 dark:border-slate-700 rounded text-[10px] font-semibold">
+                  <input type="checkbox" id="journal-revised" class="text-indigo-600 rounded">
+                  <span>Revised Today</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer bg-slate-50 dark:bg-slate-800 p-2 border border-slate-200 dark:border-slate-700 rounded text-[10px] font-semibold">
+                  <input type="checkbox" id="journal-test-announced" class="text-indigo-600 rounded">
+                  <span>Test Announced</span>
+                </label>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Homework Assigned</label>
+                <input type="text" id="journal-homework" placeholder="Problems 1 to 10..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Work Finished</label>
+                <input type="text" id="journal-finished" placeholder="Finished problems 1-5..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Study Duration (mins)</label>
+                  <input type="number" id="journal-study-duration" placeholder="e.g. 60" min="0" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Doubts</label>
+                  <input type="text" id="journal-doubts" placeholder="e.g. QR derivation" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Tomorrow's Goals</label>
+                <input type="text" id="journal-tomorrow" placeholder="Review QR steps..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+              </div>
+
+              <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 rounded shadow-sm transition-colors mt-2">
+                Save Journal Entry
+              </button>
+            </form>
+          </div>
+
+          <!-- Chronological List of Entries (Right) -->
+          <div class="xl:col-span-2 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base text-slate-700 dark:text-slate-300">Journal Log Entries</h3>
+              <button onclick="exportToCSV('journals')" class="text-xs border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-850 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 px-3 py-1.5 rounded-lg shadow-sm font-semibold transition-colors">
+                <i class="fa-solid fa-download mr-1.5"></i>Export CSV
+              </button>
+            </div>
+            <div id="journal-list" class="space-y-6 max-h-[750px] overflow-y-auto pr-1">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW: WEEKLY PLANNER -->
+      <!-- ========================================== -->
+      <section id="planner-view" class="app-view hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800 dark:text-slate-100">Weekly Planner</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Manage schedules, classes attended, tasks, and notes day-by-day.</p>
+        </div>
+
+        <!-- Weekly Planner Kanban grid columns -->
+        <div id="planner-columns" class="flex flex-row overflow-x-auto gap-4 pb-6 scrollbar">
+          <!-- Rendered via JS -->
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW: COURSE PAGES -->
+      <!-- ========================================== -->
+      <section id="courses-view" class="app-view hidden space-y-8">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-800 dark:text-slate-100">Individual Course Profiles</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Check syllabus progress, attendance ratios, metrics, and syllabus checklists.</p>
+          </div>
+          <!-- Subject Select Dropdown -->
+          <div class="w-64">
+            <select id="course-selector" onchange="renderCourses()" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold rounded-lg px-3 py-2 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Info Panel card -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-6 shadow-sm space-y-5">
+            <div>
+              <span id="course-info-type" class="text-[10px] uppercase font-extrabold text-indigo-500 bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1 rounded">--</span>
+              <h3 id="course-info-name" class="text-xl font-bold text-slate-800 dark:text-slate-100 mt-3 leading-tight">--</h3>
+            </div>
+            
+            <div class="border-t border-slate-50 dark:border-slate-800/80 pt-4 space-y-3">
+              <div>
+                <span class="text-[10px] uppercase font-bold text-slate-400 block">Faculty Instructor</span>
+                <span id="course-info-faculty" class="text-sm font-semibold text-slate-700 dark:text-slate-300">--</span>
+              </div>
+              <div>
+                <span class="text-[10px] uppercase font-bold text-slate-400 block">Course Credits</span>
+                <span id="course-info-credits" class="text-sm font-semibold text-slate-700 dark:text-slate-300">--</span>
+              </div>
+            </div>
+
+            <!-- Attendance Controls -->
+            <div class="border-t border-slate-50 dark:border-slate-800/80 pt-4 space-y-4">
+              <span class="text-[10px] uppercase font-bold text-slate-400 block">Attendance Tracker</span>
+              <div class="flex items-center gap-6">
+                <!-- SVG radial chart -->
+                <div class="relative w-20 h-20">
+                  <svg class="w-full h-full transform -rotate-90">
+                    <circle cx="40" cy="40" r="32" stroke="currentColor" class="text-slate-100 dark:text-slate-800" stroke-width="6" fill="transparent"/>
+                    <circle id="attendance-radial-indicator" cx="40" cy="40" r="32" stroke="currentColor" class="text-indigo-600 dark:text-indigo-400" stroke-width="6" fill="transparent" stroke-linecap="round"/>
+                  </svg>
+                  <span id="course-attendance-percent" class="absolute inset-0 flex items-center justify-center text-sm font-extrabold text-slate-800 dark:text-slate-100">0%</span>
+                </div>
+                <div>
+                  <span id="course-attendance-ratio" class="text-base font-bold text-slate-800 dark:text-slate-200">0/0 Classes</span>
+                  <div class="flex gap-1.5 mt-2">
+                    <button onclick="adjustAttendance('attend')" class="text-[10px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 px-2 py-1 rounded transition-colors">Log Present</button>
+                    <button onclick="adjustAttendance('miss')" class="text-[10px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400 px-2 py-1 rounded transition-colors">Log Absent</button>
+                    <button onclick="adjustAttendance('reset')" class="text-slate-300 hover:text-slate-600 dark:text-slate-600 dark:hover:text-slate-400"><i class="fa-solid fa-rotate-left text-xs"></i></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Syllabus checklist card -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-50 dark:border-slate-800 pb-3">
+              <h3 class="font-bold text-sm text-slate-700 dark:text-slate-300 uppercase tracking-wide">Syllabus Completion</h3>
+              <span id="course-syllabus-ratio" class="text-xs font-bold text-slate-400">0/0 Topics</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="course-syllabus-percent" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">0%</span>
+              <div class="flex-1 bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                <div id="course-syllabus-progress-bar" class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+              </div>
+            </div>
+            <div id="course-syllabus-list" class="space-y-2 max-h-[220px] overflow-y-auto pr-1">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <!-- Syllabus TODO lists -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-6 shadow-sm space-y-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between border-b border-slate-50 dark:border-slate-800 pb-3 mb-4">
+                <h3 class="font-bold text-sm text-slate-700 dark:text-slate-300 uppercase tracking-wide">To-Do List Checklist</h3>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[9px] uppercase bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 font-bold px-2 py-0.5 rounded" id="course-assignments-count">0/0 Completed</span>
+                  <span class="text-[9px] uppercase bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-400 font-bold px-2 py-0.5 rounded" id="course-notes-count">0 Notes</span>
+                </div>
+              </div>
+              <div id="course-todo-list" class="space-y-2.5 max-h-[240px] overflow-y-auto pr-1">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+            <div class="flex gap-2 border-t border-slate-50 dark:border-slate-800/80 pt-4 mt-4">
+              <input type="text" id="course-todo-input" placeholder="Create todo item..." class="flex-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+              <button onclick="addCourseTodo()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-3 rounded shadow-sm transition-colors">Add</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW: ASSIGNMENTS -->
+      <!-- ========================================== -->
+      <section id="assignments-view" class="app-view hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-800 dark:text-slate-100">Assignment Manager</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Filter, coordinate priority, and check assignment submission statuses.</p>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <!-- Filter selector dropdown -->
+            <select id="assignment-filter" onchange="renderAssignments()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold rounded-lg px-3 py-2 text-slate-700 dark:text-slate-300 focus:outline-none shadow-sm">
+              <option value="all">All Assignments</option>
+              <option value="pending">Pending</option>
+              <option value="completed">Completed</option>
+              <option value="overdue">Overdue</option>
+            </select>
+            <!-- CSV button -->
+            <button onclick="exportToCSV('assignments')" class="text-xs border border-slate-200 dark:border-slate-800 hover:bg-slate-50 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 px-3 py-2 rounded-lg font-semibold shadow-sm transition-colors">
+              <i class="fa-solid fa-download mr-1.5"></i>CSV
+            </button>
+            <!-- Add button -->
+            <button onclick="openAssignmentModal()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-2 rounded-lg shadow-sm transition-colors">
+              <i class="fa-solid fa-plus mr-1.5"></i>Create Assignment
+            </button>
+          </div>
+        </div>
+
+        <!-- Assignment table -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 rounded-xl overflow-x-auto shadow-sm">
+          <table class="w-full text-left border-collapse min-w-[700px]">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-900 border-b border-slate-150 dark:border-slate-800">
+                <th class="px-6 py-4.5 text-xs font-bold text-slate-400 uppercase tracking-wider">Assignment Title</th>
+                <th class="px-6 py-4.5 text-xs font-bold text-slate-400 uppercase tracking-wider">Subject</th>
+                <th class="px-6 py-4.5 text-xs font-bold text-slate-400 uppercase tracking-wider">Date Assigned</th>
+                <th class="px-6 py-4.5 text-xs font-bold text-slate-400 uppercase tracking-wider">Deadline</th>
+                <th class="px-6 py-4.5 text-center text-xs font-bold text-slate-400 uppercase tracking-wider">Priority</th>
+                <th class="px-6 py-4.5 text-xs font-bold text-slate-400 uppercase tracking-wider">Status</th>
+                <th class="px-6 py-4.5 text-center text-xs font-bold text-slate-400 uppercase tracking-wider">Submission status</th>
+                <th class="px-6 py-4.5 text-center text-xs font-bold text-slate-400 uppercase tracking-wider">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="assignment-table-body">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW: TESTS TRACKER -->
+      <!-- ========================================== -->
+      <section id="tests-view" class="app-view hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-800 dark:text-slate-100">Test & Quiz Tracker</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Track preparation status, test details, and document midterm/final grades.</p>
+          </div>
+          <button onclick="openTestModal()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-2 rounded-lg shadow-sm transition-colors">
+            <i class="fa-solid fa-plus mr-1.5"></i>Add Quiz Tracker
+          </button>
+        </div>
+
+        <!-- Quiz tracking grid -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl overflow-x-auto shadow-sm">
+          <table class="w-full text-left border-collapse min-w-[700px]">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-900 border-b border-slate-150 dark:border-slate-800">
+                <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Test / Quiz Name</th>
+                <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Subject</th>
+                <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Date</th>
+                <th class="px-6 py-4 text-center text-xs font-bold text-slate-400 uppercase tracking-wider">Prep Status</th>
+                <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Topics to Revise</th>
+                <th class="px-6 py-4 text-center text-xs font-bold text-slate-400 uppercase tracking-wider font-semibold">Marks Obtained (%)</th>
+                <th class="px-6 py-4 text-center text-xs font-bold text-slate-400 uppercase tracking-wider">Delete</th>
+              </tr>
+            </thead>
+            <tbody id="tests-table-body">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW: LAB TRACKER -->
+      <!-- ========================================== -->
+      <section id="labs-view" class="app-view hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800 dark:text-slate-100">Lab Experiment Tracker</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Manage codes, experiment write-ups, file submissions, and faculty inputs.</p>
+        </div>
+
+        <div class="flex justify-end gap-2.5">
+          <button onclick="exportToCSV('labs')" class="text-xs border border-slate-200 dark:border-slate-800 hover:bg-slate-50 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 px-3 py-2 rounded-lg font-semibold shadow-sm transition-colors">
+            <i class="fa-solid fa-download mr-1.5"></i>CSV
+          </button>
+        </div>
+
+        <!-- Render grids by lab courses -->
+        <div id="labs-course-grids" class="space-y-8">
+          <!-- Rendered via JS -->
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW: NOTES REPOSITORY -->
+      <!-- ========================================== -->
+      <section id="notes-view" class="app-view hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800 dark:text-slate-100">Academic Notes Repository</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5 font-medium">Write formatted Markdown notes. Supports equations, lists, and codeblocks syntax.</p>
+        </div>
+
+        <!-- Notes writing space -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-6 shadow-sm">
+          <h3 class="font-bold text-sm text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-4">Note Editor</h3>
+          
+          <form id="note-form" class="space-y-4">
+            <input type="hidden" id="note-id-hidden">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Note Title</label>
+                <input type="text" id="note-title" placeholder="e.g. Gram-Schmidt Orthogonalization..." required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:text-slate-200">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Select Subject</label>
+                <select id="note-course" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:text-slate-200"></select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Markdown Note Details</label>
+              <textarea id="note-content" placeholder="Use Markdown:\n# Title\n### Concept\n- List items\n\nInline equations: $E=mc^2$\nBlock equations:\n$$y = mx + c$$\n\nCode blocks:\n```javascript\nconsole.log('hello');\n```" rows="8" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded p-3 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:text-slate-200"></textarea>
+            </div>
+
+            <button type="submit" id="notes-submit-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2 rounded-lg shadow-sm transition-colors">
+              Save Note
+            </button>
+          </form>
+        </div>
+
+        <!-- Render notes gallery grid -->
+        <div id="notes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Rendered via JS -->
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW: ANALYTICS -->
+      <!-- ========================================== -->
+      <section id="analytics-view" class="app-view hidden space-y-8">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800 dark:text-slate-100">Study Analytics & Charts</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Visualize weekly work sessions, syllabus checkpoints, and quiz percentages.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-5 shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wide">Avg Quiz Performance</span>
+            <span id="analytics-avg-score" class="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-2">0%</span>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-5 shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wide">Total Logged Study Time</span>
+            <span id="analytics-total-hours" class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-2">0 hrs</span>
+          </div>
+        </div>
+
+        <!-- Chart Canvases -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-6 shadow-sm">
+            <h3 class="font-bold text-sm text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-4">Weekly Study Log (Hours)</h3>
+            <div class="h-64">
+              <canvas id="chart-weekly-hours"></canvas>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-6 shadow-sm">
+            <h3 class="font-bold text-sm text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-4">Course Syllabus completion (%)</h3>
+            <div class="h-64">
+              <canvas id="chart-completion-percent"></canvas>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-6 shadow-sm">
+            <h3 class="font-bold text-sm text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-4">Assignments Progress Ratio</h3>
+            <div class="h-64">
+              <canvas id="chart-assignments-completion"></canvas>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-6 shadow-sm">
+            <h3 class="font-bold text-sm text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-4">Graded Quiz Milestones</h3>
+            <div class="h-64">
+              <canvas id="chart-tests-scores"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW: CALENDAR -->
+      <!-- ========================================== -->
+      <section id="calendar-view" class="app-view hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-800 dark:text-slate-100">Academic Calendar View</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Overview of exams, deadlines, and logs grouped monthly.</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 px-4 py-2 rounded-xl shadow-sm">
+            <h3 id="calendar-month-title" class="text-sm font-bold text-slate-700 dark:text-slate-300">August 2026</h3>
+          </div>
+        </div>
+
+        <!-- Render monthly calendar grids -->
+        <div id="calendar-grid-container" class="w-full">
+          <!-- Rendered via JS -->
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW: SETTINGS -->
+      <!-- ========================================== -->
+      <section id="settings-view" class="app-view hidden space-y-8">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800 dark:text-slate-100">Semester settings & Data backups</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Configure term timelines, export/restore files, and customize parameters.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <!-- Configuration Details -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-6 shadow-sm">
+            <h3 class="font-bold text-sm text-slate-700 dark:text-slate-300 uppercase tracking-wide border-b border-slate-50 dark:border-slate-800 pb-3 mb-5">Semester Settings</h3>
+            
+            <form id="settings-form" class="space-y-4">
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Semester Start Date</label>
+                  <input type="date" id="settings-sem-start" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Semester End Date</label>
+                  <input type="date" id="settings-sem-end" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Daily Study Hours Target</label>
+                <input type="number" id="settings-target-hours" min="0" max="24" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+              </div>
+
+              <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2 rounded-lg shadow-sm transition-colors mt-2">
+                Save Settings
+              </button>
+            </form>
+          </div>
+
+          <!-- File backup card -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl p-6 shadow-sm space-y-6">
+            <h3 class="font-bold text-sm text-slate-700 dark:text-slate-300 uppercase tracking-wide border-b border-slate-50 dark:border-slate-800 pb-3">Academic Backup System</h3>
+            
+            <div class="space-y-4">
+              <div>
+                <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200 mb-2">Export Data Backup</h4>
+                <p class="text-xs text-slate-500 mb-3">Download a backup JSON file of all courses, journal logs, assignments, exams and lab files.</p>
+                <button onclick="backupData()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2 rounded-lg shadow-sm transition-colors flex items-center gap-1.5">
+                  <i class="fa-solid fa-download"></i>Download JSON Backup
+                </button>
+              </div>
+
+              <div class="border-t border-slate-100 dark:border-slate-800/80 pt-4">
+                <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200 mb-2">Restore Data Backup</h4>
+                <p class="text-xs text-slate-500 mb-3">Upload your saved backup JSON file to restore all parameters.</p>
+                <label class="block">
+                  <span class="sr-only">Choose backup file</span>
+                  <input type="file" id="settings-import" accept=".json" class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 dark:file:bg-indigo-950/40 dark:file:text-indigo-400 hover:file:bg-indigo-100 cursor-pointer">
+                </label>
+              </div>
+
+              <div class="border-t border-slate-100 dark:border-slate-800/80 pt-4">
+                <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200 mb-2">Export PDF File</h4>
+                <p class="text-xs text-slate-500 mb-3">Print or save the current workspace details as a clean, styled PDF document.</p>
+                <button onclick="exportToPDF()" class="border border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800 text-xs font-semibold px-4 py-2 rounded-lg transition-colors flex items-center gap-1.5">
+                  <i class="fa-solid fa-file-pdf text-rose-500"></i>Save/Print as PDF
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- MODALS FOR QUICK ACTIONS -->
+
+  <!-- Modal: Add Weekly Planner Task -->
+  <div id="planner-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm justify-center items-center z-50 p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-xl w-full max-w-sm space-y-4">
+      <div class="flex justify-between items-center pb-2.5 border-b border-slate-150 dark:border-slate-800">
+        <h4 class="font-bold text-base text-slate-800 dark:text-slate-100">Add Task for <span id="planner-modal-day">--</span></h4>
+        <button onclick="closePlannerModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form id="planner-task-form" class="space-y-4">
+        <input type="hidden" id="planner-modal-day-input">
+        <div>
+          <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Task Description</label>
+          <input type="text" id="planner-task-title" required placeholder="e.g. Dynamic programming problems..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:text-slate-200">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Task Type</label>
+            <select id="planner-task-type" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:text-slate-200">
+              <option value="class">Class</option>
+              <option value="study">Study</option>
+              <option value="assignment">Assignment</option>
+              <option value="test">Test</option>
+              <option value="revision">Revision</option>
+              <option value="personal">Personal</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Scheduled Time</label>
+            <input type="text" id="planner-task-time" placeholder="e.g. 14:00 - 16:00" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:text-slate-200">
+          </div>
+        </div>
+
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 rounded-lg shadow-sm transition-colors mt-2">Add to Planner</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Create Assignment -->
+  <div id="asg-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm justify-center items-center z-50 p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-xl w-full max-w-md space-y-4">
+      <div class="flex justify-between items-center pb-2.5 border-b border-slate-150 dark:border-slate-800">
+        <h4 class="font-bold text-base text-slate-800 dark:text-slate-100">Create Assignment Tracker</h4>
+        <button onclick="closeAssignmentModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form id="asg-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Assignment Title</label>
+          <input type="text" id="asg-title" required placeholder="e.g. Web Tech landing page..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:text-slate-200">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Subject Course</label>
+          <select id="asg-course" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:text-slate-200"></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Date Assigned</label>
+            <input type="date" id="asg-date-assigned" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:text-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Submission Deadline</label>
+            <input type="date" id="asg-deadline" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:text-slate-200">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Priority Level</label>
+          <select id="asg-priority" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:text-slate-200">
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 rounded-lg shadow-sm transition-colors mt-2">Create Assignment</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Quiz Tracker -->
+  <div id="test-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm justify-center items-center z-50 p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-xl w-full max-w-md space-y-4">
+      <div class="flex justify-between items-center pb-2.5 border-b border-slate-150 dark:border-slate-800">
+        <h4 class="font-bold text-base text-slate-800 dark:text-slate-100">Add Test Tracker</h4>
+        <button onclick="closeTestModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form id="test-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Quiz / Test Title</label>
+          <input type="text" id="test-title" required placeholder="e.g. Midterm 1..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:text-slate-200">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Subject Course</label>
+          <select id="test-course" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:text-slate-200"></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Date</label>
+            <input type="date" id="test-date" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:text-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Preparation Level</label>
+            <select id="test-status" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:text-slate-200">
+              <option value="Not started">Not started</option>
+              <option value="Preparing">Preparing</option>
+              <option value="Ready">Ready</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Syllabus / Topics to Revise</label>
+          <input type="text" id="test-topics" placeholder="e.g. Complex joins, normalization rules..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:text-slate-200">
+        </div>
+
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 rounded-lg shadow-sm transition-colors mt-2">Save Test Tracker</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Lab Experiment -->
+  <div id="lab-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm justify-center items-center z-50 p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-xl w-full max-w-sm space-y-4">
+      <div class="flex justify-between items-center pb-2.5 border-b border-slate-150 dark:border-slate-800">
+        <h4 class="font-bold text-base text-slate-800 dark:text-slate-100">Add Lab Experiment</h4>
+        <button onclick="closeLabModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form id="lab-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Lab Course</label>
+          <select id="lab-course" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:text-slate-200"></select>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-1">
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Exp No.</label>
+            <input type="number" id="lab-exp-num" required min="1" placeholder="1" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:text-slate-200">
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Experiment Title</label>
+            <input type="text" id="lab-exp-title" required placeholder="e.g. Implement DFS search..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:text-slate-200">
+          </div>
+        </div>
+
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 rounded-lg shadow-sm transition-colors mt-2">Add Experiment</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Box -->
+  <div id="toast-notification" class="hidden fixed bottom-6 right-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-xl z-50 max-w-sm items-start gap-3 transition-transform duration-300">
+    <div class="w-8 h-8 rounded-full bg-indigo-50 dark:bg-indigo-950 flex items-center justify-center text-indigo-600 shrink-0">
+      <i class="fa-solid fa-bell"></i>
+    </div>
+    <div>
+      <h5 id="toast-title" class="font-bold text-sm text-slate-800 dark:text-slate-100">Notification</h5>
+      <p id="toast-body" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Sample alert text.</p>
+    </div>
+    <button onclick="document.getElementById('toast-notification').classList.add('hidden')" class="text-slate-300 hover:text-slate-500 ml-2">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <!-- Core Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
